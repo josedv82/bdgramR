@@ -9,6 +9,7 @@
   `facet`, write the values on the muscles with `values`, and set the ends of
   the colour scale with `limits`.
 * New `plot_asymmetry()` shows the difference between the left and right sides.
+* `glimpse_models()` has a cleaner look and thinner lines.
 * The outlines of the original diagrams are smoother, except `futuristic_male`,
   which is angular on purpose. The back of the head in `thermohuman_female` was
   redrawn to match the front.
