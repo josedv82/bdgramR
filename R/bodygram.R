@@ -1,46 +1,40 @@
-#' Bdgramr
+#' Get the coordinates of a body diagram
 #'
-#' This function returns a dataframe with the coordinates of a unique body diagram.
+#' @param model The name of a diagram, as listed by [model_types()].
+#' @param data Optional. A data frame with the same columns as [bdgram_data],
+#'   to use instead of it.
+#' @param view,side Optional. Keep only these views (such as `"Anterior"`) or
+#'   sides (such as `"Left"`).
 #'
-#' @param data A dataframe. The dataframe with all the coordinates points. Must be equal to `data`.
-#' @param model A character string. One of the available models. Check model_types(data = data) if not sure. It defaults to 'futuristic_male
+#' @return A data frame with one row per point and the columns of
+#'   [bdgram_data], except `Model`.
 #'
-#'  @return A data frame:
-#'  \describe{
-#'         \item{Id}{Numeric. Unique id of each muscle area.}
-#'         \item{View}{A character String. The type of view (Anterior, Posterior, Left or Right)}
-#'         \item{Part}{A character string. Upper or Lower Body.}
-#'         \item{Group}{A character String. The name of the muscle group.}
-#'         \item{Muscle}{A character String. The name of the muscle}
-#'         \item{Side}{A character String. Whether it it left or right side of the body}
-#'         \item{x}{A number. x coordinates}
-#'         \item{y}{A number. y coordinates}
-#'     }
-#'
-#'
+#' @seealso [plot_bdgram()] to colour a diagram by your own data.
 #' @export
 #' @examples
-#' bdgramr(data = data)
+#' head(bdgramr("original_male"))
 #'
+#' front <- bdgramr("original_male", view = "Anterior")
+bdgramr <- function(model = "futuristic_male", data = NULL, view = NULL,
+                    side = NULL) {
+  args <- resolve_args(model, data, default = "futuristic_male")
+  data <- args$data
+  model <- args$model
+  if (length(model) != 1) {
+    stop("`model` must be a single name.", call. = FALSE)
+  }
+  model <- check_values(model, data$Model, "model")
 
+  out <- data[data$Model == model, setdiff(names(data), "Model"), drop = FALSE]
+  if (!is.null(view)) {
+    view <- check_values(view, out$View, "view")
+  }
+  if (!is.null(side)) {
+    side <- check_values(side, out$Side, "side")
+  }
+  if (!is.null(view)) out <- out[out$View %in% view, , drop = FALSE]
+  if (!is.null(side)) out <- out[out$Side %in% side, , drop = FALSE]
 
-bdgramr <- function(data = data, model = "futuristic_male"){
-
-  result <- tryCatch({
-
-    data <- data %>% dplyr::filter(Model == model) %>%
-                     dplyr::select(-Model)
-
-    data
-
-  }, error = function(cond){
-
-    message("Check that data is equal data and model is equal to one of the models in `model_types(data = data)`")
-
-    return(NA)
-
-  })
-
-  return(result)
-
+  rownames(out) <- NULL
+  droplevels(out)
 }
