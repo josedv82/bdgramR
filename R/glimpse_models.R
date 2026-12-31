@@ -11,8 +11,8 @@
 #' @examples
 #' glimpse_models()
 #' glimpse_models(c("basic_female", "basic_male"), fill = "orange")
-glimpse_models <- function(models = NULL, data = NULL, color = "dodgerblue",
-                           fill = "lightblue") {
+glimpse_models <- function(models = NULL, data = NULL, color = "white",
+                           fill = "#519ced") {
   args <- resolve_args(models, data, default = NULL)
   data <- args$data
   if (!is.null(args$model)) {
@@ -34,11 +34,11 @@ glimpse_models <- function(models = NULL, data = NULL, color = "dodgerblue",
     ggplot2::scale_y_reverse() +
     ggplot2::coord_fixed() +
     ggplot2::facet_wrap(~Model) +
-    ggplot2::ggtitle("Available Body Diagrams \n") +
     ggplot2::theme_void() +
     ggplot2::theme(
-      panel.background = ggplot2::element_rect(fill = "lightgray", color = "transparent"),
-      strip.background = ggplot2::element_rect(fill = "black"),
-      strip.text = ggplot2::element_text(color = "white", size = 12)
+      strip.text = ggplot2::element_text(colour = "grey20", size = 10,
+                                         margin = ggplot2::margin(6, 0, 6, 0)),
+      panel.spacing = ggplot2::unit(14, "pt"),
+      plot.margin = ggplot2::margin(8, 8, 8, 8)
     )
 }

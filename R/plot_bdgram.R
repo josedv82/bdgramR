@@ -178,6 +178,9 @@ draw_body <- function(metrics, model, ncol, view, side, values, orientation,
     plot.title = ggplot2::element_text(face = "bold", margin = ggplot2::margin(b = 4)),
     plot.subtitle = ggplot2::element_text(colour = "grey40", margin = ggplot2::margin(b = 8)),
     strip.text = ggplot2::element_text(face = "bold", margin = ggplot2::margin(4, 0, 6, 0)),
+    legend.title = ggplot2::element_text(colour = "grey30", size = 10),
+    legend.text = ggplot2::element_text(colour = "grey40", size = 9),
+    legend.key.width = ggplot2::unit(0.3, "cm"),
     plot.margin = ggplot2::margin(8, 8, 8, 8)
   )
 }

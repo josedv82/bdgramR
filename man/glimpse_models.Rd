@@ -4,12 +4,7 @@
 \alias{glimpse_models}
 \title{Plot the available body diagrams side by side}
 \usage{
-glimpse_models(
-  models = NULL,
-  data = NULL,
-  color = "dodgerblue",
-  fill = "lightblue"
-)
+glimpse_models(models = NULL, data = NULL, color = "white", fill = "#519ced")
 }
 \arguments{
 \item{models}{The names of the diagrams to show. All of them by default.}

@@ -5,9 +5,11 @@
 
 # {bdgramR}
 
-<img src="man/images/bodygramRlogo.png" align="right" width="300" />
+![Four human bodies on a dark background, front and back, with each muscle coloured from dark blue to bright yellow](man/images/banner.png)
 
 Draw human body diagrams in R and colour them with your own data.
+
+<img src="man/images/bodygramRlogo.png" align="right" width="150" alt="bdgramR logo" />
 
 If you work in sport science, strength and conditioning or anything close to it, you've seen these: a body outline with the sore hamstring in red. {bdgramR} gives you eleven of them as x/y coordinates, plus a few functions to plot them with ggplot2. I've used soreness in the examples below, but strength, muscle activation or temperature work the same way.
 
@@ -31,16 +33,18 @@ library(bdgramR)
 library(ggplot2)
 
 soreness <- data.frame(
-  Muscle = c("Biceps_Femoris", "Biceps_Femoris", "Rectus_Femoris", "Gluteus_Maximus"),
-  Side   = c("Left", "Right", "Left", "Right"),
-  score  = c(8, 3, 4, 5)
+  Muscle = rep(c("Biceps_Femoris", "Gluteus_Maximus", "Rectus_Femoris",
+                 "Gastroc_Lateral", "Erector_Spinae", "Deltoideus"), each = 2),
+  Side   = c("Left", "Right"),
+  score  = c(9, 5, 6, 3, 7, 4, 3, 6, 4, 4, 1, 2)
 )
 
 plot_bdgram(soreness, fill = score, by = c("Muscle", "Side"),
-            limits = c(0, 10), values = TRUE)
+            limits = c(0, 10), values = TRUE) +
+  labs(title = "Soreness the day after a match", fill = "Soreness")
 ```
 
-<img src="man/images/soreness.png" width="700" />
+<img src="man/images/soreness.png" width="800" alt="Front and back of a body with the sorest muscles in dark blue and the score written on each" />
 
 You get a ggplot back, so add whatever scales, titles or themes you like. A few things to know:
 
@@ -54,17 +58,16 @@ You get a ggplot back, so add whatever scales, titles or themes you like. A few 
 Pass the column with the day or the athlete as `facet`. The bodies share one colour scale.
 
 ```r
-days <- rbind(
-  cbind(soreness, day = "Sunday"),
-  cbind(transform(soreness, score = round(score * 0.6)), day = "Monday"),
-  cbind(transform(soreness, score = round(score * 0.3)), day = "Tuesday")
-)
+days <- data.frame(day = rep(paste("Day", 1:4), each = nrow(soreness)), soreness)
+days$score <- round(days$score * rep(c(1, 0.8, 0.5, 0.2), each = nrow(soreness)))
 
-plot_bdgram(days, fill = score, by = c("Muscle", "Side"), facet = day,
-            model = "realistic_female", view = "Posterior", limits = c(0, 10))
+plot_bdgram(days, fill = score, by = c("Muscle", "Side"), facet = day, ncol = 4,
+            model = "realistic_female", view = "Posterior") +
+  scale_fill_gradientn(colours = c("#fde3cf", "#f2694e", "#7a1022"), limits = c(0, 10)) +
+  labs(fill = "Soreness")
 ```
 
-<img src="man/images/days.png" width="700" />
+<img src="man/images/days.png" width="800" alt="The back of the same body on four days, fading from dark red to pale as soreness drops" />
 
 ### Compare left and right
 
@@ -72,15 +75,17 @@ plot_bdgram(days, fill = score, by = c("Muscle", "Side"), facet = day,
 
 ```r
 strength <- data.frame(
-  Muscle  = rep(c("Biceps_Femoris", "Rectus_Femoris", "Gastroc_Medial"), each = 2),
+  Muscle  = rep(c("Biceps_Femoris", "Rectus_Femoris", "Gastroc_Lateral", "Gluteus_Maximus",
+                  "Pec_Major", "Deltoideus"), each = 2),
   Side    = c("Left", "Right"),
-  newtons = c(310, 370, 520, 505, 240, 190)
+  newtons = c(310, 370, 520, 505, 240, 190, 610, 540, 420, 415, 180, 230)
 )
 
-plot_asymmetry(strength, newtons, threshold = 10, values = TRUE)
+plot_asymmetry(strength, newtons, threshold = 10, values = TRUE) +
+  labs(title = "Strength: which side is higher?")
 ```
 
-<img src="man/images/asymmetry.png" width="700" />
+<img src="man/images/asymmetry.png" width="800" alt="Front and back of a body with muscles that are stronger on the left in red and on the right in blue, with the percentage" />
 
 It works in percent. For ratings such as soreness, use `type = "difference"`.
 
@@ -89,10 +94,10 @@ There's a longer example in `vignette("soreness")`. To get it, add `build_vignet
 ## Pick a diagram
 
 ```r
-glimpse_models(color = "brown", fill = "orange")
+glimpse_models()
 ```
 
-<img src="man/images/glimpse_output.png" width="800" />
+<img src="man/images/models.png" width="800" alt="The eleven diagrams side by side with their names" />
 
 The label above each body is the name to pass as `model`. `model_types()` returns the same names as a data frame.
 
@@ -117,11 +122,11 @@ head(bdgram_muscles("original_male"), 3)
 dat <- bdgramr("original_male")
 
 ggplot(dat, aes(x, y, group = Id)) +
-  geom_bdgramr(aes(fill = Muscle), color = "cyan") +
-  ggtitle("bdgramR: original_male diagram")
+  geom_bdgramr(aes(fill = Group), color = "white") +
+  scale_fill_viridis_d(option = "mako", begin = 0.2, end = 0.9)
 ```
 
-<img src="man/images/Picture2.png" width="600" />
+<img src="man/images/groups.png" width="800" alt="Front and back of a body with a colour for each muscle group" />
 
 ## Coming from version 0.1.0?
 
