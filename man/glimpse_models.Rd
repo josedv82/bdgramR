@@ -2,32 +2,30 @@
 % Please edit documentation in R/glimpse_models.R
 \name{glimpse_models}
 \alias{glimpse_models}
-\title{Glimpse function to quickly plot all available diagrams}
+\title{Plot the available body diagrams side by side}
 \usage{
 glimpse_models(
-  data = data,
-  models = c("futuristic_male", "original_male", "original_female", "thermohuman_male",
-    "thermohuman_female", "athletesr", "basic_female", "basic_male", "multi_view_male"),
+  models = NULL,
+  data = NULL,
   color = "dodgerblue",
   fill = "lightblue"
 )
 }
 \arguments{
-\item{data}{A dataframe. The dataframe with all the coordinates points. Must be equal to \code{data}.}
+\item{models}{The names of the diagrams to show. All of them by default.}
 
-\item{models}{A vector. If not set it will return all the available diagrams in the dataset provided with the package.}
+\item{data}{Optional. A data frame with the same columns as \link{bdgram_data},
+to use instead of it.}
 
-\item{color}{A color. The color of the polygons.}
-
-\item{fill}{A color. The fill of the polygons.}
+\item{color, fill}{The outline and fill colours of the shapes.}
 }
 \value{
-A ggplot object with the selected figures.
+A ggplot object.
 }
 \description{
-This function provides a visual glimpse of all the available diagrams.
+Plot the available body diagrams side by side
 }
 \examples{
-glimpse_models(data = data)
-
+glimpse_models()
+glimpse_models(c("basic_female", "basic_male"), fill = "orange")
 }

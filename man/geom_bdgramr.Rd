@@ -2,7 +2,7 @@
 % Please edit documentation in R/geom_bodygram.R
 \name{geom_bdgramr}
 \alias{geom_bdgramr}
-\title{geom_bdgramr}
+\title{Draw a body diagram in a ggplot}
 \usage{
 geom_bdgramr(
   mapping = NULL,
@@ -16,32 +16,38 @@ geom_bdgramr(
 )
 }
 \arguments{
-\item{mapping}{aesthetics, the x,y and grouping part of the aesthetics}
+\item{mapping}{Aesthetics, created with \code{\link[ggplot2:aes]{ggplot2::aes()}}. The layer
+understands \code{x}, \code{y}, \code{group}, \code{fill}, \code{colour}, \code{alpha}, \code{linewidth} and
+\code{linetype}.}
 
-\item{data}{A dataframe. The dataframe with all the coordinates points. Usually the return of \code{bdgramr()}}
+\item{data}{A data frame, usually from \code{\link[=bdgramr]{bdgramr()}}. By default, the data of
+the plot.}
 
-\item{position}{The position parameter. It defaults to "identity"}
+\item{position, stat, na.rm, show.legend, inherit.aes}{See \code{\link[ggplot2:layer]{ggplot2::layer()}}.}
 
-\item{stat}{The stats parameter. Itdefaults to "identity"}
-
-\item{na.rm}{Whether to remove NAs in the dataset. It deffaults to FALSE.}
-
-\item{show.legend}{Whether to show leged in the plot. It defaults to NA}
-
-\item{inherit.aes}{Whether to inherit the aesthetics. It defaults to TRUE}
-
-\item{...}{Any possible extra arguments}
+\item{...}{Fixed aesthetics, such as \code{colour = "white"}, and other arguments
+for \code{\link[ggplot2:layer]{ggplot2::layer()}}.}
 }
 \value{
-A ggproto object
+An object to add to a ggplot with \code{+}.
 }
 \description{
-This function creates a custom geom for ggplot.
+A polygon layer for the coordinates returned by \code{\link[=bdgramr]{bdgramr()}}. Map \code{group} to
+\code{Id}, or all the shapes are joined into one.
+}
+\details{
+The first time it is added to a plot it also puts the body the right way up
+(\code{\link[ggplot2:scale_continuous]{ggplot2::scale_y_reverse()}}), keeps its proportions and removes the axes
+and background (\code{\link[ggplot2:ggtheme]{ggplot2::theme_void()}}). It leaves alone any y scale,
+coordinate system or theme that the plot already has, and you can add your
+own afterwards.
 }
 \examples{
-model_df <- bdgramR::bdgramr(data = data, model = "futuristic_male")
-plot <- ggplot2::ggplot(data = model_df, ggplot2::aes(x, y, group = Id)) +
-         geom_bdgramr(lty = 3, color = "white", ggplot2::aes(fill = Group))
-plot
+library(ggplot2)
 
+ggplot(bdgramr("futuristic_male"), aes(x, y, group = Id)) +
+  geom_bdgramr(aes(fill = Group), colour = "white")
+}
+\seealso{
+\code{\link[=plot_bdgram]{plot_bdgram()}} to colour a diagram by your own data.
 }

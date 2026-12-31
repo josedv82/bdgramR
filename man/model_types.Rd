@@ -2,23 +2,20 @@
 % Please edit documentation in R/model_types.R
 \name{model_types}
 \alias{model_types}
-\title{Body Diagram Model Type}
+\title{List the available body diagrams}
 \usage{
-model_types(data = data)
+model_types(data = NULL)
 }
 \arguments{
-\item{data}{A dataframe. The dataframe with all the coordinates points.}
+\item{data}{Optional. A data frame with the same columns as \link{bdgram_data},
+to use instead of it.}
 }
 \value{
-A data frame:
-\describe{
-\item{Model}{A factor. A column displaying all the available diagram model types}
-}
+A data frame with one column, \code{Model}, and one row per diagram.
 }
 \description{
-This function provides a list with the names of all the available diagram's models.
+List the available body diagrams
 }
 \examples{
-model_types(data)
-
+model_types()
 }

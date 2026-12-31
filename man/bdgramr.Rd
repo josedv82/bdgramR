@@ -2,31 +2,31 @@
 % Please edit documentation in R/bodygram.R
 \name{bdgramr}
 \alias{bdgramr}
-\title{Bdgramr}
+\title{Get the coordinates of a body diagram}
 \usage{
-bdgramr(data = data, model = "futuristic_male")
+bdgramr(model = "futuristic_male", data = NULL, view = NULL, side = NULL)
 }
 \arguments{
-\item{data}{A dataframe. The dataframe with all the coordinates points. Must be equal to \code{data}.}
+\item{model}{The name of a diagram, as listed by \code{\link[=model_types]{model_types()}}.}
 
-\item{model}{A character string. One of the available models. Check model_types(data = data) if not sure. It defaults to 'futuristic_male
+\item{data}{Optional. A data frame with the same columns as \link{bdgram_data},
+to use instead of it.}
 
-@return A data frame:
-\describe{
-\item{Id}{Numeric. Unique id of each muscle area.}
-\item{View}{A character String. The type of view (Anterior, Posterior, Left or Right)}
-\item{Part}{A character string. Upper or Lower Body.}
-\item{Group}{A character String. The name of the muscle group.}
-\item{Muscle}{A character String. The name of the muscle}
-\item{Side}{A character String. Whether it it left or right side of the body}
-\item{x}{A number. x coordinates}
-\item{y}{A number. y coordinates}
-}}
+\item{view, side}{Optional. Keep only these views (such as \code{"Anterior"}) or
+sides (such as \code{"Left"}).}
+}
+\value{
+A data frame with one row per point and the columns of
+\link{bdgram_data}, except \code{Model}.
 }
 \description{
-This function returns a dataframe with the coordinates of a unique body diagram.
+Get the coordinates of a body diagram
 }
 \examples{
-bdgramr(data = data)
+head(bdgramr("original_male"))
 
+front <- bdgramr("original_male", view = "Anterior")
+}
+\seealso{
+\code{\link[=plot_bdgram]{plot_bdgram()}} to colour a diagram by your own data.
 }

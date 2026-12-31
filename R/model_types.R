@@ -1,37 +1,14 @@
-#' Body Diagram Model Type
+#' List the available body diagrams
 #'
-#' This function provides a list with the names of all the available diagram's models.
+#' @param data Optional. A data frame with the same columns as [bdgram_data],
+#'   to use instead of it.
 #'
-#' @param data A dataframe. The dataframe with all the coordinates points.
-#'
-#' @return A data frame:
-#'  \describe{
-#'          \item{Model}{A factor. A column displaying all the available diagram model types}
-#'     }
+#' @return A data frame with one column, `Model`, and one row per diagram.
 #'
 #' @export
 #' @examples
-#' model_types(data)
-#'
-
-
-model_types <- function(data = data){
-
-  result <- tryCatch({
-
-  model <- data["Model"]
-  model1 <- unique(model) %>% dplyr::as_tibble()
-
-  print(model1)
-
-  }, error = function(cond){
-
-    message("data must be equal to `data`")
-
-    return(NA)
-
-  })
-
-  return(result)
-
+#' model_types()
+model_types <- function(data = NULL) {
+  data <- resolve_data(data)
+  data.frame(Model = unique(data$Model))
 }

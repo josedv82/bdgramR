@@ -22,104 +22,74 @@ For more information on how body diagrams can be used in R please visit [this ar
 
 ### 2) Installation
 
-```
-#Install from CRAN 
-#Not currently on CRAN
-
-  
-#Install the development version from GitHub  
-install.packages("devtools")
-devtools::install_github("josedv82/bdgramR")
+```r
+# Not currently on CRAN. Install the development version from GitHub:
+install.packages("remotes")
+remotes::install_github("josedv82/bdgramR")
 ```
 
 ### 3) Usage
 
-{bdgramR} is a small package and provides only a handful on functions:
+#### Colour a body by your own data with `plot_bdgram()`
 
-##### Get a list of all the body diagram types available with `model_types()`
+Give it a data frame with one row per muscle and the column to colour by:
 
-
-```{r}
+```r
 library(bdgramR)
+library(ggplot2)
 
-model_types(data = data)
+soreness <- data.frame(
+  Muscle = c("Biceps_Femoris", "Biceps_Femoris", "Rectus_Femoris", "Gluteus_Maximus"),
+  Side   = c("Left", "Right", "Left", "Right"),
+  score  = c(8, 3, 4, 5)
+)
 
-# A tibble: 9 x 1
-  Model             
-  <fct>             
-1 futuristic_male   
-2 original_male     
-3 original_female   
-4 thermohuman_male  
-5 thermohuman_female
-6 athletesr         
-7 basic_female      
-8 basic_male        
-9 multi_view_male  
-
+plot_bdgram(soreness, fill = score, by = c("Muscle", "Side"), model = "original_male") +
+  scale_fill_gradient(low = "#fee8c8", high = "#b30000", limits = c(0, 10))
 ```
 
-##### Use `glimpse_models()` to visually explore what each body diagram looks like.
+<img src="man/images/soreness.png" width="600" />
 
-```{r}
-library(bdgramR)
+You can also match on `Group` for whole regions, or draw one side of the body with `view = "Posterior"`. Names that don't match the diagram give a warning. `vignette("soreness")` has a longer example (install with `build_vignettes = TRUE` to have it).
 
-glimpse_models(data = data, color = "brown", fill = "orange")
+`Side` is the side of the person, not of the image: in a front view, their right is on the left of the image.
 
+#### See the available diagrams with `glimpse_models()`
+
+`model_types()` lists their names.
+
+```r
+glimpse_models(color = "brown", fill = "orange")
 ```
 
 <img src="man/images/glimpse_output.png" width="800" />
 
-#### Get raw x/y coordinates of the body diagram you wish to use with `bdgramr()`
+#### Find the muscle names with `bdgram_muscles()`
 
-```{r}
-library(bdgramR)
+```r
+head(bdgram_muscles("original_male"), 3)
 
-dat <- bdgramr(data = data, model = "original_male")
-
-head(dat)
-
- Id      View       Part  Group Muscle  Side   x   y
-1  1 Posterior Lower_Body Calves Soleus Right 739 723
-2  1  Anterior Lower_Body Calves Soleus Right 739 724
-3  1  Anterior Lower_Body Calves Soleus Right 740 724
-4  1  Anterior Lower_Body Calves Soleus Right 740 725
-5  1  Anterior Lower_Body Calves Soleus Right 741 725
-6  1  Anterior Lower_Body Calves Soleus Right 741 726
+  Id      View       Part  Group          Muscle  Side
+1  1 Posterior Lower_Body Calves          Soleus Right
+2  2 Posterior Lower_Body Calves          Soleus  Left
+3  3 Posterior Lower_Body Calves Gastroc_Lateral Right
 ```
 
-#### Finally, you can use `geom_bdgramr()` within your ggplot code.
+#### Get the raw x/y coordinates with `bdgramr()` and draw them with `geom_bdgramr()`
 
-```{r}
+```r
+dat <- bdgramr("original_male")
 
-library(bdgramR)
-library(ggplot2)
-
-dat <- bdgramr(data = data, model = "original_male")
-
-ggplot(data = dat, aes(x,y, group = Id)) +
-  geom_bdgramr()
-
-```
-<img src="man/images/Picture1.png" width="600" />
-
-Like with any other ggplot, users can add more layers to further customise the visualization. For example:
-
-```{r}
-library(bdgramR)
-library(ggplot2)
-
-dat <- bdgramr(data = data, model = "original_male")
-
-plot <- ggplot(data = dat, aes(x,y, group = Id)) +
-  geom_bdgramr(color = "cyan", aes(fill = Muscle)) +
-  ggtitle("BdygramR: original_male diagram")
-  
-plot
-
+ggplot(dat, aes(x, y, group = Id)) +
+  geom_bdgramr(aes(fill = Muscle), color = "cyan") +
+  ggtitle("bdgramR: original_male diagram")
 ```
 
 <img src="man/images/Picture2.png" width="600" />
+
+#### Updating from version 0.1.0
+
+The dataset is now called `bdgram_data` and you no longer pass it to the functions. Some muscle names and left/right labels were corrected, so check [NEWS](NEWS.md) if your code uses them.
 
 ### 4) Acknowledgment
 

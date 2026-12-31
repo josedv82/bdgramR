@@ -1,0 +1,98 @@
+---
+title: "Plotting muscle soreness"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Plotting muscle soreness}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, out.width = "100%")
+```
+
+This example colours a body diagram by the soreness that an athlete reported
+after a match, from 0 (none) to 10 (worst). The scores are made up.
+
+```{r}
+library(bdgramR)
+library(ggplot2)
+
+soreness <- data.frame(
+  Muscle = c("Biceps_Femoris", "Biceps_Femoris", "Semitendinosus",
+             "Semitendinosus", "Rectus_Femoris", "Rectus_Femoris",
+             "Gluteus_Maximus", "Gluteus_Maximus"),
+  Side   = rep(c("Left", "Right"), 4),
+  score  = c(8, 3, 6, 2, 4, 4, 5, 3)
+)
+```
+
+## Find the names to use
+
+Your data needs the same muscle names as the diagram. `model_types()` lists the
+diagrams and `bdgram_muscles()` lists what is in each one.
+
+```{r}
+model_types()
+
+levels(bdgram_muscles("original_male")$Muscle)
+```
+
+## Plot the scores
+
+`by` says which columns identify a shape. Here there is a score for each side,
+so it is the muscle and the side.
+
+```{r}
+plot_bdgram(soreness, fill = score, by = c("Muscle", "Side"),
+            model = "original_male")
+```
+
+`Side` is the side of the person, not of the image. In a front view, their
+right is on the left of the image.
+
+The result is a ggplot, so you can add your own scale and title. Setting the
+limits keeps the colours comparable between athletes or days.
+
+```{r}
+plot_bdgram(soreness, fill = score, by = c("Muscle", "Side"),
+            model = "original_male", view = "Posterior") +
+  scale_fill_gradient(low = "#fee8c8", high = "#b30000", limits = c(0, 10)) +
+  labs(title = "Soreness the day after the match", fill = "Soreness")
+```
+
+A misspelled muscle gives a warning rather than disappearing from the plot:
+
+```{r, warning = TRUE}
+typo <- data.frame(Muscle = c("Soleus", "Bicep_Femoris"), score = c(2, 8))
+p <- plot_bdgram(typo, fill = score, model = "original_male")
+```
+
+## Use whole regions
+
+If you record soreness by region, match on `Group` instead.
+
+```{r}
+regions <- data.frame(region = c("Hamstrings", "Quadriceps", "Lower_Back"),
+                      score = c(7, 4, 2))
+
+plot_bdgram(regions, fill = score, by = c(Group = "region"),
+            model = "futuristic_male")
+```
+
+## Build the plot yourself
+
+For full control, take the coordinates from `bdgramr()` and draw them with
+`geom_bdgramr()`. If you add your own columns, use `dplyr::left_join()` rather
+than `merge()`: `merge()` reorders the rows, and the outline of each shape
+depends on their order.
+
+```{r}
+body <- bdgramr("thermohuman_male")
+
+ggplot(body, aes(x, y, group = Id)) +
+  geom_bdgramr(fill = "grey90", colour = "white") +
+  geom_bdgramr(data = subset(body, Group == "Quadriceps"),
+               aes(fill = Muscle), colour = "white")
+```
