@@ -30,7 +30,7 @@ glimpse_models <- function(models = NULL, data = NULL, color = "dodgerblue",
   data$y <- as.vector((data$y - tapply(data$y, model, middle)[model]) / height)
 
   ggplot2::ggplot(data, ggplot2::aes(x = x, y = y, group = Id)) +
-    ggplot2::geom_polygon(color = color, fill = fill) +
+    ggplot2::geom_polygon(color = color, fill = fill, linewidth = 0.2) +
     ggplot2::scale_y_reverse() +
     ggplot2::coord_fixed() +
     ggplot2::facet_wrap(~Model) +

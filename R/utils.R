@@ -1,4 +1,4 @@
-utils::globalVariables(c("Model", "Id", "x", "y", ".value"))
+utils::globalVariables(c("Model", "Id", "x", "y", ".value", ".label"))
 
 data_columns <- c("Model", "Id", "View", "Part", "Group", "Muscle", "Side",
                   "x", "y")

@@ -14,7 +14,7 @@ A data frame with 9 columns:
 \item{Group}{Factor. The muscle group or body region.}
 \item{Muscle}{Factor. The muscle or joint. Simpler diagrams use regions, such as \code{Quadriceps}.}
 \item{Side}{Factor. \code{Left}, \code{Right}, or \code{None} for shapes that cross the midline.}
-\item{x, y}{Integer. Coordinates of the point. \code{y} increases downwards.}
+\item{x, y}{Numeric. Coordinates of the point. \code{y} increases downwards.}
 }
 }
 \usage{

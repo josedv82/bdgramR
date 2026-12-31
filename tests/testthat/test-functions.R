@@ -1,5 +1,5 @@
 test_that("functions work without passing the dataset", {
-  expect_equal(nrow(model_types()), 9)
+  expect_equal(nrow(model_types()), 11)
   expect_s3_class(bdgramr(), "data.frame")
   expect_s3_class(glimpse_models(), "ggplot")
   expect_equal(bdgramr(), bdgramr("futuristic_male"))

@@ -1,8 +1,8 @@
 # Builds data/bdgram_data.rda from the original export.
 # Run from the package root: Rscript data-raw/bdgram_data.R
 #
-# Only labels are changed here. The one change to the geometry is dropping four
-# stray points with a missing `y`; the shapes they trail are already complete.
+# Corrects the labels of the original diagrams, smooths their outlines, adds the
+# realistic diagrams (realistic.R) and evens out the space between views.
 
 env <- new.env()
 load("data-raw/original_data.RData", envir = env)
@@ -11,6 +11,7 @@ raw <- env$data
 models <- levels(raw$Model)
 d <- raw
 d[] <- lapply(d, function(col) if (is.factor(col)) as.character(col) else col)
+# Four stray points; the shapes they trail are already complete
 d <- d[!is.na(d$x) & !is.na(d$y), ]
 
 is_shape <- function(model, ids) d$Model == model & d$Id %in% ids
@@ -37,6 +38,36 @@ d$View[is_shape("thermohuman_female", 85)] <- "Anterior"
 # Muscles that disagreed with their mirror image.
 d$Muscle[is_shape("athletesr", 8)] <- "Pec_Major"
 d$Muscle[is_shape("thermohuman_male", 72)] <- "Semimembranosus"
+
+# Outlines -------------------------------------------------------------------
+
+source("data-raw/outlines.R")
+
+# The back of this head was a rough hexagon, so use the front of it instead.
+head_from <- d[is_shape("thermohuman_female", 38), ]
+head_to <- d[is_shape("thermohuman_female", 84), ]
+head_new <- head_to[rep(1, nrow(head_from)), ]
+head_new$x <- mean(range(head_to$x)) - (head_from$x - mean(range(head_from$x)))
+head_new$y <- head_from$y
+d <- rbind(d[!is_shape("thermohuman_female", 84), ], head_new)
+
+d <- by_shape(d, function(s) {
+  switch(s$Model[1],
+    futuristic_male = s, # angular on purpose
+    thermohuman_female = smooth_shape(s, pixel = 2, times = 20),
+    smooth_shape(s)
+  )
+})
+
+source("data-raw/realistic.R")
+realistic <- by_shape(realistic, simplify_shape, tolerance = 0.08)
+realistic$Part <- realistic$Group <- NA_character_
+d <- rbind(d, realistic[names(d)])
+models <- c(models, unique(realistic$Model))
+
+d <- space_views(d)
+d$x <- round(d$x, 2)
+d$y <- round(d$y, 2)
 
 # Muscle names ---------------------------------------------------------------
 
@@ -88,7 +119,7 @@ groups <- list(
                   "Infraspinatus", "Latissimus_Dorsi"),
   Lower_Back  = c("Lower_Back", "Erector_Spinae"),
   Hip         = c("Hip", "Hip_External"),
-  Gluteus     = "Gluteus_Maximus",
+  Gluteus     = c("Gluteus_Maximus", "Gluteus_Medius"),
   Groin       = "Adductor_Longus",
   Quadriceps  = c("Quadriceps", "Rectus_Femoris", "Vastus_Lateralis",
                   "Vastus_Medialis"),
@@ -111,6 +142,7 @@ d$Part <- ifelse(d$Group %in% lower, "Lower_Body", "Upper_Body")
 
 # Save -----------------------------------------------------------------------
 
+d$Id     <- as.integer(d$Id)
 d$Model  <- factor(d$Model, models)
 d$View   <- factor(d$View, c("Anterior", "Posterior", "Left", "Right"))
 d$Part   <- factor(d$Part, c("Upper_Body", "Lower_Body"))
