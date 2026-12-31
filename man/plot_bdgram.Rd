@@ -8,16 +8,21 @@ plot_bdgram(
   metrics,
   fill,
   by = "Muscle",
-  model = "futuristic_male",
+  model = "realistic_male",
+  facet = NULL,
+  ncol = NULL,
   view = NULL,
   side = NULL,
-  color = "grey30",
-  na_fill = "grey90"
+  limits = NULL,
+  values = FALSE,
+  orientation = TRUE,
+  color = "white",
+  na_fill = "grey92"
 )
 }
 \arguments{
 \item{metrics}{A data frame with one row per muscle (or per whatever \code{by}
-identifies).}
+identifies). With \code{facet}, one row per muscle for each body.}
 
 \item{fill}{The column of \code{metrics} to colour by, unquoted.}
 
@@ -29,15 +34,30 @@ another name in \code{metrics}, use \code{c(Muscle = "my_column")}.}
 \item{model}{The name of a diagram, as listed by \code{\link[=model_types]{model_types()}}. Use
 \code{\link[=bdgram_muscles]{bdgram_muscles()}} to see the names of its muscles.}
 
+\item{facet}{Optional. A column of \code{metrics}, unquoted, to draw one body for
+each of its values, such as a day or an athlete. Bodies are in the order of
+the factor levels, or else in the order of the data.}
+
+\item{ncol}{The number of columns of bodies when using \code{facet}.}
+
 \item{view, side}{Optional. Draw only these views (such as \code{"Anterior"}) or
 sides (such as \code{"Left"}).}
+
+\item{limits}{Optional. The lowest and highest value of the colour scale,
+such as \code{c(0, 10)}. Set it to compare separate plots.}
+
+\item{values}{Write the value on each muscle?}
+
+\item{orientation}{Mark the front and back, and the left (L) and right (R)
+of the person?}
 
 \item{color}{The outline colour of the shapes.}
 
 \item{na_fill}{The fill of the shapes that have no value.}
 }
 \value{
-A ggplot object. Add scales, titles or themes to it as usual.
+A ggplot object. Add scales, titles or themes to it as usual. Unless
+you add a fill scale, higher numbers are darker.
 }
 \description{
 Matches a data frame of measurements, such as soreness scores, to the shapes
@@ -52,7 +72,7 @@ soreness <- data.frame(
   Muscle = c("Biceps_Femoris", "Rectus_Femoris", "Gluteus_Maximus"),
   score = c(7, 3, 5)
 )
-plot_bdgram(soreness, fill = score, model = "original_male")
+plot_bdgram(soreness, fill = score, limits = c(0, 10), values = TRUE)
 
 # A value for each side, with your own colours
 by_side <- data.frame(
@@ -61,4 +81,13 @@ by_side <- data.frame(
 plot_bdgram(by_side, fill = score, by = c("Muscle", "Side"),
             model = "original_male", view = "Posterior") +
   ggplot2::scale_fill_gradient(low = "khaki", high = "firebrick")
+
+# One body per day
+days <- data.frame(
+  Muscle = "Biceps_Femoris", day = c("Monday", "Tuesday"), score = c(8, 4)
+)
+plot_bdgram(days, fill = score, facet = day, view = "Posterior")
+}
+\seealso{
+\code{\link[=plot_asymmetry]{plot_asymmetry()}} to compare the left and right sides.
 }

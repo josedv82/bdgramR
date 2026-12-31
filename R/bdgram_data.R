@@ -16,7 +16,7 @@
 #'    \item{Group}{Factor. The muscle group or body region.}
 #'    \item{Muscle}{Factor. The muscle or joint. Simpler diagrams use regions, such as `Quadriceps`.}
 #'    \item{Side}{Factor. `Left`, `Right`, or `None` for shapes that cross the midline.}
-#'    \item{x, y}{Integer. Coordinates of the point. `y` increases downwards.}
+#'    \item{x, y}{Numeric. Coordinates of the point. `y` increases downwards.}
 #' }
 #' @examples
 #' head(bdgram_data)

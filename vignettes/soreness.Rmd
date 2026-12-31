@@ -36,7 +36,7 @@ diagrams and `bdgram_muscles()` lists what is in each one.
 ```{r}
 model_types()
 
-levels(bdgram_muscles("original_male")$Muscle)
+levels(bdgram_muscles("realistic_male")$Muscle)
 ```
 
 ## Plot the scores
@@ -46,14 +46,16 @@ so it is the muscle and the side.
 
 ```{r}
 plot_bdgram(soreness, fill = score, by = c("Muscle", "Side"),
-            model = "original_male")
+            limits = c(0, 10), values = TRUE)
 ```
+
+`limits` sets the ends of the colour scale, which keeps the colours comparable
+between plots. `values = TRUE` writes the scores on the muscles.
 
 `Side` is the side of the person, not of the image. In a front view, their
 right is on the left of the image.
 
-The result is a ggplot, so you can add your own scale and title. Setting the
-limits keeps the colours comparable between athletes or days.
+The result is a ggplot, so you can add your own scale and title.
 
 ```{r}
 plot_bdgram(soreness, fill = score, by = c("Muscle", "Side"),
@@ -61,6 +63,45 @@ plot_bdgram(soreness, fill = score, by = c("Muscle", "Side"),
   scale_fill_gradient(low = "#fee8c8", high = "#b30000", limits = c(0, 10)) +
   labs(title = "Soreness the day after the match", fill = "Soreness")
 ```
+
+## Compare days or athletes
+
+Add a column with the day or the athlete and pass it as `facet`. All the bodies
+share the same colours.
+
+```{r}
+days <- rbind(
+  cbind(soreness, day = "Sunday"),
+  cbind(transform(soreness, score = round(score * 0.6)), day = "Monday"),
+  cbind(transform(soreness, score = round(score * 0.3)), day = "Tuesday")
+)
+
+plot_bdgram(days, fill = score, by = c("Muscle", "Side"), facet = day,
+            model = "realistic_female", view = "Posterior", limits = c(0, 10))
+```
+
+## Compare left and right
+
+`plot_asymmetry()` colours the side with the higher value. For measures such as
+strength, it shows how much lower the other side is, in percent. These numbers
+are made up too.
+
+```{r}
+strength <- data.frame(
+  Muscle  = rep(c("Biceps_Femoris", "Rectus_Femoris", "Gastroc_Medial"), each = 2),
+  Side    = c("Left", "Right"),
+  newtons = c(310, 370, 520, 505, 240, 190)
+)
+
+plot_asymmetry(strength, newtons, threshold = 10, values = TRUE)
+```
+
+Differences below `threshold` stay grey. The default is 0, because the
+difference that matters depends on your test and how reliable it is. For
+ratings such as soreness use `type = "difference"`: 1 against 2 is only one
+point, but it is 50 percent.
+
+## Check your muscle names
 
 A misspelled muscle gives a warning rather than disappearing from the plot:
 

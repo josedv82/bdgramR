@@ -4,7 +4,7 @@
 \alias{bdgram_muscles}
 \title{List the muscles in a body diagram}
 \usage{
-bdgram_muscles(model = "futuristic_male", view = NULL, side = NULL)
+bdgram_muscles(model = "realistic_male", view = NULL, side = NULL)
 }
 \arguments{
 \item{model}{The name of a diagram, as listed by \code{\link[=model_types]{model_types()}}.}

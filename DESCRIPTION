@@ -1,7 +1,7 @@
 Package: bdgramR
 Type: Package
 Title: Figure Coordinates for Visualizations of Human Body Diagrams
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person(given = "Jose", family = "Fernandez", role = c("aut", "cre"), email = "jose.fernandezdv@gmail.com")
 Description: Provides polygon coordinates to draw human body diagrams, and
     functions to colour them by your own data with 'ggplot2'. These

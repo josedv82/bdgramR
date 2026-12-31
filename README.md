@@ -9,7 +9,7 @@
 
 Draw human body diagrams in R and colour them with your own data.
 
-If you work in sport science, strength and conditioning or anything close to it, you've seen these: a body outline with the sore hamstring in red. {bdgramR} gives you nine of them as x/y coordinates, plus a few functions to plot them with ggplot2. I've used soreness in the examples below, but strength, muscle activation or temperature work the same way.
+If you work in sport science, strength and conditioning or anything close to it, you've seen these: a body outline with the sore hamstring in red. {bdgramR} gives you eleven of them as x/y coordinates, plus a few functions to plot them with ggplot2. I've used soreness in the examples below, but strength, muscle activation or temperature work the same way.
 
 I wrote more about using body diagrams in reports in [this article](https://rpubs.com/Josedv82/body_diagrams_R) and [this repo](https://github.com/josedv82/body_avatars_in_R).
 
@@ -36,11 +36,11 @@ soreness <- data.frame(
   score  = c(8, 3, 4, 5)
 )
 
-plot_bdgram(soreness, fill = score, by = c("Muscle", "Side"), model = "original_male") +
-  scale_fill_gradient(low = "#fee8c8", high = "#b30000", limits = c(0, 10))
+plot_bdgram(soreness, fill = score, by = c("Muscle", "Side"),
+            limits = c(0, 10), values = TRUE)
 ```
 
-<img src="man/images/soreness.png" width="600" />
+<img src="man/images/soreness.png" width="700" />
 
 You get a ggplot back, so add whatever scales, titles or themes you like. A few things to know:
 
@@ -48,6 +48,41 @@ You get a ggplot back, so add whatever scales, titles or themes you like. A few 
 - Misspell a muscle and you get a warning with the name that didn't match.
 - If you record whole regions such as `Hamstrings`, use `by = "Group"`.
 - `view = "Posterior"` draws the back only.
+
+### Compare days or athletes
+
+Pass the column with the day or the athlete as `facet`. The bodies share one colour scale.
+
+```r
+days <- rbind(
+  cbind(soreness, day = "Sunday"),
+  cbind(transform(soreness, score = round(score * 0.6)), day = "Monday"),
+  cbind(transform(soreness, score = round(score * 0.3)), day = "Tuesday")
+)
+
+plot_bdgram(days, fill = score, by = c("Muscle", "Side"), facet = day,
+            model = "realistic_female", view = "Posterior", limits = c(0, 10))
+```
+
+<img src="man/images/days.png" width="700" />
+
+### Compare left and right
+
+`plot_asymmetry()` colours the stronger side and leaves small differences grey. You choose what counts as small:
+
+```r
+strength <- data.frame(
+  Muscle  = rep(c("Biceps_Femoris", "Rectus_Femoris", "Gastroc_Medial"), each = 2),
+  Side    = c("Left", "Right"),
+  newtons = c(310, 370, 520, 505, 240, 190)
+)
+
+plot_asymmetry(strength, newtons, threshold = 10, values = TRUE)
+```
+
+<img src="man/images/asymmetry.png" width="700" />
+
+It works in percent. For ratings such as soreness, use `type = "difference"`.
 
 There's a longer example in `vignette("soreness")`. To get it, add `build_vignettes = TRUE` when you install.
 
@@ -90,9 +125,11 @@ ggplot(dat, aes(x, y, group = Id)) +
 
 ## Coming from version 0.1.0?
 
-The dataset is now `bdgram_data`, and you can drop `data = data` from your calls. I also fixed some muscle names and a few shapes that had left and right swapped. If your code filters on those labels, read the [NEWS](NEWS.md) first.
+The dataset is now `bdgram_data`, and you can drop `data = data` from your calls. The outlines are smoother and the front and back are spaced evenly, so fixed positions for annotations may have moved. I also fixed some muscle names and a few shapes that had left and right swapped. If your code filters on those labels, read the [NEWS](NEWS.md) first.
 
 ## Credits
+
+`realistic_male` and `realistic_female` were drawn for this package, as code: see [`data-raw/realistic.R`](data-raw/realistic.R).
 
 The `athletesr` and `thermohuman` diagrams are inspired by the ones in [AthleteSR](https://www.athletesr.com/) and [ThermoHuman](https://thermohuman.com/). Both are very well designed, so I named mine after them.
 

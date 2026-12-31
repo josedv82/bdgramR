@@ -38,3 +38,13 @@ test_that("front and back views have the same muscles on both sides", {
   key <- paste(fb$Model, fb$View, fb$Muscle)
   expect_setequal(key[fb$Side == "Left"], key[fb$Side == "Right"])
 })
+
+test_that("every model has the same space between its views", {
+  for (d in split(bdgram_data, bdgram_data$Model)) {
+    ends <- do.call(rbind, lapply(split(d$x, d$View, drop = TRUE), range))
+    ends <- ends[order(ends[, 1]), ]
+    gaps <- ends[-1, 1] - ends[-nrow(ends), 2]
+    expect_equal(as.vector(gaps) / diff(range(d$y)), rep(0.12, nrow(ends) - 1),
+                 tolerance = 0.01)
+  }
+})

@@ -13,7 +13,7 @@
 #' bdgram_muscles("basic_male", view = "Anterior")
 #'
 #' unique(bdgram_muscles("original_male")$Muscle)
-bdgram_muscles <- function(model = "futuristic_male", view = NULL, side = NULL) {
+bdgram_muscles <- function(model = "realistic_male", view = NULL, side = NULL) {
   shapes <- bdgramr(model, view = view, side = side)
   out <- unique(shapes[c("Id", "View", "Part", "Group", "Muscle", "Side")])
   rownames(out) <- NULL
